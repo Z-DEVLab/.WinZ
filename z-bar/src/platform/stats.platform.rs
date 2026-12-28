@@ -1,7 +1,7 @@
+use super::cpu::Cpu;
 use super::process::Processes;
 use super::{machine, text};
 use crate::core::machine::{card_id, card_of, disk_name, engines, Details, Disk, Gpu, Net};
-use super::cpu::Cpu;
 use crate::core::usage::{gpu_load, group, share, Link, ProcRow, Sample};
 use std::collections::HashMap;
 use std::time::Instant;
@@ -19,9 +19,7 @@ use windows::Win32::NetworkManagement::IpHelper::{FreeMibTable, GetIfTable2, MIB
 use windows::Win32::NetworkManagement::Ndis::IfOperStatusUp;
 use windows::Win32::System::Performance::*;
 use windows::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
-use windows::Win32::System::Threading::{
-    GetActiveProcessorCount, ALL_PROCESSOR_GROUPS,
-};
+use windows::Win32::System::Threading::{GetActiveProcessorCount, ALL_PROCESSOR_GROUPS};
 
 /// What is worth measuring right now. Nobody looks at the rest.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

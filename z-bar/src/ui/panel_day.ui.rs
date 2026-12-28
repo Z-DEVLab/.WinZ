@@ -10,6 +10,7 @@ use winz_shared::{t, tf};
 pub const WIDTH: f32 = 350.0;
 const PAD: f32 = 16.0;
 const SHOWN: usize = 5;
+const HEAD: f32 = 74.0;
 
 pub fn ago(seconds: i64) -> String {
     match seconds {
@@ -23,8 +24,8 @@ pub fn ago(seconds: i64) -> String {
 pub fn paint(ui: &mut Ui, m: &Model, w: f32) -> f32 {
     let look = ui.look;
     let inner = w - 2.0 * PAD;
-    let mut y = PAD;
-
+    let mut y = 12.0;
+    ui.header(w, HEAD);
     let (year, month) = m.month;
     let title = month_title(year, month);
     ui.text(&title, rect(PAD, y, 180.0, 28.0), 18.0, 600, look.text);
@@ -52,7 +53,7 @@ pub fn paint(ui: &mut Ui, m: &Model, w: f32) -> f32 {
         let icon = rect(r.right() - wide - 26.0, y, 18.0, 18.0);
         ui.glyph(sky_icon(weather.sky), icon, 17.0, look.accent);
     }
-    y += 28.0;
+    y = HEAD + 12.0;
 
     let columns = rect(PAD, y, inner, 18.0).columns(7, 2.0);
     for (cell, name) in columns.iter().zip(WEEK.map(t)) {
@@ -77,7 +78,9 @@ pub fn paint(ui: &mut Ui, m: &Model, w: f32) -> f32 {
     // Always as high as the longest month, so the panel does not jump while leafing through.
     y += 6.0 * 36.0 + 4.0;
 
-    ui.line(rect(PAD, y, inner, 1.0));
+    y += 6.0;
+    // As far down as the panel goes.
+    ui.footer(rect(0.0, y, w, 1000.0));
     y += 11.0;
     ui.text(
         t("Thông báo"),

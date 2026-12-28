@@ -12,6 +12,7 @@ const LINE: f32 = 40.0;
 pub fn paint(ui: &mut Ui, m: &Model, key: &str, inner: Rect) {
     let look = ui.look;
     let folder = folder_id(key).and_then(|id| m.start.folder(id));
+    let inner = rect(inner.x, inner.y + 2.0, inner.w, inner.h - 2.0);
     let back = rect(inner.x, inner.y, 40.0, 40.0);
     ui.card(back);
     ui.glyph(icons::BACK, back, 19.0, look.text);
@@ -39,7 +40,7 @@ pub fn paint(ui: &mut Ui, m: &Model, key: &str, inner: Rect) {
     if let Some(tag) = m.start.tag(key) {
         badge(ui, inner.right(), inner.y + 11.0, tag);
     }
-    let mut y = inner.y + 54.0;
+    let mut y = inner.y + 68.0;
     if let Some(folder) = folder {
         y = looks(ui, m, folder, inner, y);
     } else {
@@ -194,8 +195,7 @@ fn contents(ui: &mut Ui, m: &Model, folder: &Folder, inner: Rect, y: f32) {
     let bottom = rect(inner.x, inner.bottom() - 8.0 - LINE, inner.w, LINE);
     if folder.apps.is_empty() {
         let at = rect(inner.x, y, inner.w, 20.0);
-        let words = t("Folder trống. Chuột phải vào một app rồi chọn folder này.");
-        ui.text(words, at, 13.0, 400, look.dim);
+        ui.text(t("Folder này chưa có app nào."), at, 13.0, 400, look.dim);
     }
     let across = (inner.w / 46.0) as usize;
     for (i, app) in folder.apps.iter().enumerate() {

@@ -209,6 +209,8 @@ impl App {
             start: Start::default(),
             view: StartView::Home,
             typing: Typing::Query,
+            carry: None,
+            tiles: Default::default(),
             icons: Icons::default(),
             first_app: 0,
             tray: Vec::new(),
@@ -806,6 +808,7 @@ impl App {
     fn close_panel(&mut self, give_back: bool) {
         let Some(kind) = self.open.take() else { return };
         self.m.armed = None;
+        self.m.carry = None;
         self.armed_until = None;
         self.focus = None;
         let pill = self.scene.pills[kind.owner() as usize].placed;

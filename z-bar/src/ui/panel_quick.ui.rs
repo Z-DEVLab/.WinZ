@@ -17,8 +17,9 @@ pub fn paint(ui: &mut Ui, m: &Model, w: f32) -> f32 {
     let look = ui.look;
     let inner = w - 2.0 * PAD;
     let mut y = PAD;
+    ui.header(w, 52.0);
 
-    let head = rect(PAD - 6.0, y - 4.0, inner + 12.0, 32.0);
+    let head = rect(PAD - 6.0, 9.0, inner + 12.0, 34.0);
     let (name, state) = match m.sample.link {
         Link::Cable => (t("Mạng dây"), t("Đã kết nối")),
         Link::Wifi => ("Wi-Fi", t("Đã kết nối")),
@@ -35,7 +36,7 @@ pub fn paint(ui: &mut Ui, m: &Model, w: f32) -> f32 {
     );
     ui.right(state, rect(PAD, head.y, inner, head.h), 13.0, 400, look.dim);
     ui.hit(head, 9.0, Act::Tool(Tool::Network));
-    y += 24.0 + GAP;
+    y += 36.0 + 14.0;
 
     let pair = rect(PAD, y, inner, 58.0).columns(2, 8.0);
     let rates = [
@@ -116,7 +117,9 @@ pub fn paint(ui: &mut Ui, m: &Model, w: f32) -> f32 {
     }
     y += 3.0 * 50.0 - 8.0 + GAP;
 
-    let lock = rect(PAD, y, inner, 38.0);
+    y += 2.0;
+    ui.footer(rect(0.0, y, w, 62.0));
+    let lock = rect(PAD, y + 12.0, inner, 38.0);
     let (label, act) = (
         if m.bar.locked {
             t("Mở khoá vị trí pill")
@@ -132,5 +135,5 @@ pub fn paint(ui: &mut Ui, m: &Model, w: f32) -> f32 {
     } else {
         ui.button(lock, label, act);
     }
-    y + 38.0 + PAD
+    y + 62.0
 }

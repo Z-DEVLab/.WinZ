@@ -21,7 +21,7 @@ pub fn paint(ui: &mut Ui, m: &Model, w: f32, scroll: f32) -> f32 {
     for (i, drive) in m.drives.iter().enumerate() {
         let cells = rect(pad, y, inner, 96.0).columns(columns, 12.0);
         let r = cells[i % columns].offset(0.0, (i / columns) as f32 * 108.0);
-        ui.p.fill(r, 16.0, ui.look.fill);
+        ui.raised(r, 16.0);
         ui.glyph(
             icons::DISK,
             rect(r.x + 14.0, r.y + 14.0, 30.0, 30.0),
@@ -64,7 +64,7 @@ pub fn paint(ui: &mut Ui, m: &Model, w: f32, scroll: f32) -> f32 {
     for (i, (icon, name, path)) in tiles.into_iter().enumerate() {
         let cells = rect(pad, y, inner, 60.0).columns(columns, 12.0);
         let r = cells[i % columns].offset(0.0, (i / columns) as f32 * 72.0);
-        ui.p.fill(r, 14.0, ui.look.fill);
+        ui.raised(r, 14.0);
         ui.glyph(icon, rect(r.x + 14.0, r.y, 24.0, r.h), 22.0, ui.look.accent);
         ui.text(
             &name,

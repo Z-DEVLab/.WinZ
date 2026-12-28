@@ -14,10 +14,10 @@ const PICTURE: f32 = 24.0;
 pub fn paint(ui: &mut Ui, m: &Model, w: f32) -> f32 {
     let look = ui.look;
     let inner = w - 2.0 * PAD;
-    let mut y = PAD;
-    let title = rect(PAD, y - 4.0, inner, 28.0);
+    ui.header(w, 50.0);
+    let title = rect(PAD, 0.0, inner, 50.0);
     ui.text(t("Khay hệ thống"), title, 15.0, 600, look.text);
-    y += 34.0;
+    let mut y = 50.0 + 8.0;
 
     if m.tray.is_empty() {
         let words = rect(PAD, y, inner, CELL);

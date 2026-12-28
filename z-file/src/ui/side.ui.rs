@@ -10,6 +10,7 @@ use smooth_shapes::rect;
 use winz_shared::{t, tf};
 
 pub fn preview(ui: &mut Ui, m: &Model, w: f32, h: f32) {
+    ui.p.fill(rect(0.0, 0.0, w, h), 0.0, ui.look.well);
     ui.line(rect(0.0, 0.0, 1.0, h));
     let pad = 18.0;
     let inner = w - 2.0 * pad;
@@ -125,7 +126,7 @@ pub fn preview(ui: &mut Ui, m: &Model, w: f32, h: f32) {
 }
 
 pub fn status(ui: &mut Ui, m: &Model, w: f32, h: f32) {
-    ui.line(rect(0.0, 0.0, w, 1.0));
+    ui.footer(rect(0.0, 0.0, w, h));
     let tab = m.here();
     let r = rect(16.0, 1.0, w - 32.0, h - 1.0);
     if tab.place != Place::Home {

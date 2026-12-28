@@ -1,5 +1,6 @@
 //! What the user has put on Start: pinned apps, folders of apps, and small coloured tags.
 use serde::{Deserialize, Serialize};
+use smooth_shapes::Rect;
 use std::collections::BTreeMap;
 
 pub const NAME_ROOM: usize = 24;
@@ -43,6 +44,38 @@ pub fn folder_key(id: u32) -> String {
 
 pub fn folder_id(key: &str) -> Option<u32> {
     key.strip_prefix("folder:")?.parse().ok()
+}
+
+/// Where something that is dragged over the pinned tiles would go.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Drop {
+    /// Into this folder, or together with this app into a new one.
+    Onto(String),
+    /// Among the pinned things, before the one that is there now.
+    At(usize),
+}
+
+/// `tiles` in their order. The middle of a tile takes things in, its sides make room beside it.
+pub fn aim(tiles: &[(String, Rect)], key: &str, (x, y): (f32, f32)) -> Option<Drop> {
+    const SLACK: f32 = 6.0;
+    let hit = tiles
+        .iter()
+        .position(|(_, r)| r.inset(-SLACK, -SLACK).contains(x, y));
+    let Some(i) = hit else {
+        // The empty rest of the last line.
+        let (_, last) = tiles.last()?;
+        let behind = x > last.right() && y >= last.y && y <= last.bottom();
+        return behind.then_some(Drop::At(tiles.len()));
+    };
+    let (under, r) = &tiles[i];
+    let along = (x - r.x) / r.w;
+    if same(under, key) {
+        return None;
+    }
+    if folder_id(key).is_none() && (0.22..=0.78).contains(&along) {
+        return Some(Drop::Onto(under.clone()));
+    }
+    Some(Drop::At(if along < 0.5 { i } else { i + 1 }))
 }
 
 fn same(a: &str, b: &str) -> bool {
@@ -124,6 +157,28 @@ impl Start {
         pins.insert(at.map_or(pins.len(), |at| at + 1), app.to_string());
     }
 
+    pub fn drop_at(&mut self, key: &str, to: &Drop) {
+        match to {
+            Drop::Onto(under) => match folder_id(under) {
+                Some(id) => self.put_in(key, id),
+                None => {
+                    let id = self.new_folder("", Some(under));
+                    self.put_in(key, id);
+                }
+            },
+            Drop::At(at) => {
+                for folder in &mut self.folders {
+                    folder.apps.retain(|app| !same(app, key));
+                }
+                let pins = self.pins_mut();
+                let before = pins.iter().take(*at).filter(|pin| same(pin, key)).count();
+                pins.retain(|pin| !same(pin, key));
+                let at = (at - before).min(pins.len());
+                pins.insert(at, key.to_string());
+            }
+        }
+    }
+
     /// The apps inside stay pinned, where the folder was.
     pub fn remove_folder(&mut self, id: u32) {
         let Some(at) = self.folders.iter().position(|folder| folder.id == id) else {
@@ -178,12 +233,51 @@ impl Start {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use smooth_shapes::rect;
 
     fn start(pins: &[&str]) -> Start {
         Start {
             pins: Some(pins.iter().map(|pin| pin.to_string()).collect()),
             ..Start::default()
         }
+    }
+
+    #[test]
+    fn the_middle_of_a_tile_takes_in_and_its_sides_make_room() {
+        let tiles: Vec<(String, Rect)> = ["a", "b", "folder:1"]
+            .into_iter()
+            .enumerate()
+            .map(|(i, key)| (key.to_string(), rect(i as f32 * 110.0, 0.0, 100.0, 80.0)))
+            .collect();
+        let at = |key: &str, x: f32| aim(&tiles, key, (x, 40.0));
+        assert_eq!(at("a", 160.0), Some(Drop::Onto("b".into())));
+        assert_eq!(at("a", 270.0), Some(Drop::Onto("folder:1".into())));
+        assert_eq!(at("a", 115.0), Some(Drop::At(1)));
+        assert_eq!(at("a", 205.0), Some(Drop::At(2)));
+        assert_eq!(at("a", 50.0), None, "onto itself");
+        assert_eq!(at("folder:1", 150.0), Some(Drop::At(1)), "no nesting");
+        assert_eq!(at("a", 400.0), Some(Drop::At(3)));
+        assert_eq!(aim(&tiles, "a", (50.0, 300.0)), None);
+        assert_eq!(aim(&[], "a", (50.0, 40.0)), None);
+    }
+
+    #[test]
+    fn dropped_things_end_up_where_they_were_let_go() {
+        let mut s = start(&["a", "b", "c"]);
+        s.drop_at("a", &Drop::At(2));
+        assert_eq!(s.pins(), ["b", "a", "c"]);
+        s.drop_at("c", &Drop::At(0));
+        assert_eq!(s.pins(), ["c", "b", "a"]);
+        s.drop_at("new", &Drop::At(3));
+        assert_eq!(s.pins(), ["c", "b", "a", "new"]);
+        s.drop_at("a", &Drop::Onto("b".into()));
+        assert_eq!(s.pins(), ["c", "folder:1", "new"]);
+        assert_eq!(s.folders[0].apps, ["b", "a"]);
+        s.drop_at("new", &Drop::Onto("folder:1".into()));
+        assert_eq!(s.folders[0].apps, ["b", "a", "new"]);
+        s.drop_at("b", &Drop::At(0));
+        assert_eq!(s.pins(), ["b", "c", "folder:1"]);
+        assert_eq!(s.folders[0].apps, ["a", "new"]);
     }
 
     #[test]

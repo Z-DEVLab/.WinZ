@@ -38,6 +38,8 @@ pub const FOLDERS: [(&str, &str); 14] = [
     ("bolt", BOLT),
     ("tool", GEAR),
 ];
+pub const PLUS: &str = "M12 5v14M5 12h14";
+pub const CHECK: &str = "M5 12.500l4.500 4.500L19 7.500";
 pub const DOWN: &str = "M6 9.500l6 6 6-6";
 pub const CLOUD: &str =
     "M7.5 18.5h9.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 10.9A3.9 3.9 0 0 0 7.5 18.5z";

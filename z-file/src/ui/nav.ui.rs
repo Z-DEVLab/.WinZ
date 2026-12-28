@@ -60,6 +60,8 @@ fn is_at(m: &Model, place: &Place) -> bool {
 
 /// Returns how high all of it is.
 pub fn paint(ui: &mut Ui, m: &Model, w: f32, scroll: f32) -> f32 {
+    // The whole column, however far it is scrolled.
+    ui.p.fill(rect(0.0, 0.0, w, 1e4), 0.0, ui.look.well);
     let mut y = 12.0 - scroll;
     let title = |ui: &Ui, words: &str, y: f32| {
         let r = rect(22.0, y, w - 30.0, 26.0);
@@ -73,7 +75,7 @@ pub fn paint(ui: &mut Ui, m: &Model, w: f32, scroll: f32) -> f32 {
         let on = is_at(m, &row.place);
         lit |= on;
         if on {
-            ui.p.fill(r, 10.0, ui.look.fill);
+            ui.raised(r, 10.0);
         }
         let color = if on { ui.look.accent } else { ui.look.dim };
         ui.glyph(row.icon, rect(r.x + 12.0, y, 20.0, 38.0), 19.0, color);

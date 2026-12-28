@@ -64,6 +64,8 @@ pub enum Act {
     /// Everything that can be done with an app or a folder of Start.
     Edit(String),
     OpenFolder(u32),
+    /// The list of apps to fill a folder from.
+    Fill(u32),
     /// Goes back one page in Start.
     Back,
     AllApps,

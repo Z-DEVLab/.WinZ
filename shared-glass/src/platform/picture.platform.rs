@@ -41,7 +41,11 @@ pub fn of(name: &str, px: i32, kind: Kind) -> Option<Image> {
         let bitmap = item.GetImage(SIZE { cx: px, cy: px }, flags).ok()?;
         let out = pixels(bitmap);
         let _ = DeleteObject(bitmap.into());
-        out
+        if kind == Kind::Bare {
+            out.map(trimmed)
+        } else {
+            out
+        }
     }
 }
 
@@ -97,6 +101,33 @@ unsafe fn pixels(bitmap: HBITMAP) -> Option<Image> {
     })
 }
 
+/// Without the clear margin that store apps leave for their plate, so all icons are of one size.
+fn trimmed(image: Image) -> Image {
+    let (w, h) = (image.w as usize, image.h as usize);
+    let seen = |x: usize, y: usize| image.bgra[(y * w + x) * 4 + 3] > 12;
+    let margin = (0..w.min(h) / 4)
+        .find(|&m| {
+            (m..w - m).any(|x| seen(x, m) || seen(x, h - 1 - m))
+                || (m..h - m).any(|y| seen(m, y) || seen(w - 1 - m, y))
+        })
+        .unwrap_or(0);
+    if margin == 0 {
+        return image;
+    }
+    let (from, to) = (margin * 4, (w - margin) * 4);
+    let bgra = image.bgra.chunks_exact(w * 4);
+    Image {
+        w: (w - 2 * margin) as u32,
+        h: (h - 2 * margin) as u32,
+        bgra: bgra
+            .take(h - margin)
+            .skip(margin)
+            .flat_map(|line| &line[from..to])
+            .copied()
+            .collect(),
+    }
+}
+
 /// The shell hands out both kinds of pictures; no colour of a premultiplied one exceeds its alpha.
 fn premultiply(bgra: &mut [u8]) {
     let pixels = bgra.as_chunks_mut::<4>().0;
@@ -117,6 +148,20 @@ fn premultiply(bgra: &mut [u8]) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn clear_margins_are_cut_evenly() {
+        let mut image = Image {
+            w: 12,
+            h: 12,
+            bgra: vec![0; 12 * 12 * 4],
+        };
+        assert_eq!(trimmed(image.clone()), image, "nothing to be seen");
+        image.bgra[(2 * 12 + 6) * 4 + 3] = 255;
+        let small = trimmed(image);
+        assert_eq!((small.w, small.h, small.bgra.len()), (8, 8, 8 * 8 * 4));
+        assert_eq!(small.bgra[4 * 4 + 3], 255);
+    }
 
     #[test]
     fn clear_corners_do_not_shine_white() {

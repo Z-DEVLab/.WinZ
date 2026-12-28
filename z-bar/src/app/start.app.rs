@@ -1,9 +1,9 @@
 //! Pins, folders and tags of Start.
 use super::input::write;
 use super::App;
-use crate::core::start::{folder_id, folder_key, NAME_ROOM, TAG_ROOM};
+use crate::core::start::{aim, folder_id, folder_key, NAME_ROOM, TAG_ROOM};
 use crate::ui::kit::{Act, Panel};
-use crate::ui::model::{StartView, Typing};
+use crate::ui::model::{Carry, StartView, Typing};
 
 impl App {
     pub(super) fn arrange_start(&mut self, act: Act) {
@@ -65,6 +65,13 @@ impl App {
                 keep = false;
                 self.turn_page();
             }
+            Act::Fill(id) => {
+                self.m.view = StartView::Fill(id);
+                self.m.typing = Typing::Query;
+                self.m.query.clear();
+                keep = false;
+                self.turn_page();
+            }
             Act::Type(what) => {
                 self.m.typing = what;
                 keep = false;
@@ -82,6 +89,38 @@ impl App {
         self.page_stale = true;
     }
 
+    /// Pinned tiles and apps of the list can be pulled to another place.
+    pub(super) fn can_carry(&self, act: &Act) -> Option<String> {
+        let home = self.open == Some(Panel::Start) && self.m.view == StartView::Home;
+        if !home || !self.m.query.trim().is_empty() {
+            return None;
+        }
+        match act {
+            Act::Launch(key) => Some(key.clone()),
+            Act::OpenFolder(id) => Some(folder_key(*id)),
+            _ => None,
+        }
+    }
+
+    pub(super) fn carry(&mut self, key: String, x: f32, y: f32) {
+        let page = self.scene.panel_at;
+        let at = (x - page.x, y - page.y);
+        let to = aim(&self.m.tiles.borrow(), &key, at);
+        self.m.carry = Some(Carry { key, at, to });
+        self.page_stale = true;
+    }
+
+    pub(super) fn put_down(&mut self) {
+        self.page_stale = true;
+        let Some(Carry { key, to, .. }) = self.m.carry.take() else {
+            return;
+        };
+        if let Some(to) = to {
+            self.m.start.drop_at(&key, &to);
+            self.keep_start();
+        }
+    }
+
     fn keep_start(&mut self) {
         self.saved.start = self.m.start.tidy();
         self.save_state();
@@ -95,6 +134,7 @@ impl App {
         self.m.view = match &self.m.view {
             StartView::Home => return false,
             StartView::Folder(_) => StartView::Home,
+            StartView::Fill(id) => StartView::Folder(*id),
             StartView::Edit(key) => self
                 .m
                 .start
@@ -102,6 +142,7 @@ impl App {
                 .map_or(StartView::Home, StartView::Folder),
         };
         self.m.typing = Typing::Query;
+        self.m.query.clear();
         self.set_focus(None);
         self.turn_page();
         true
@@ -110,7 +151,7 @@ impl App {
     /// Returns false when the character belongs to the search.
     pub(super) fn typed_in_start(&mut self, c: char) -> bool {
         let key = match &self.m.view {
-            StartView::Home => return false,
+            StartView::Home | StartView::Fill(_) => return false,
             StartView::Folder(_) => {
                 // Typing always searches everything.
                 self.m.view = StartView::Home;

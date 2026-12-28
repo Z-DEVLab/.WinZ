@@ -3,7 +3,7 @@ use super::kit::{Act, Panel, Ui};
 use super::model::{Model, StartView};
 use crate::core::apps::Entry;
 use crate::core::look::Look;
-use crate::core::start::{folder_id, folder_key, Folder, Tag, COLORS};
+use crate::core::start::{folder_id, folder_key, Drop, Folder, Tag, COLORS};
 use crate::core::text::rank;
 use crate::platform::power::Power;
 use smooth_shapes::color::{rgb, Color};
@@ -16,7 +16,8 @@ const PAD: f32 = 16.0;
 const FOOT: f32 = 54.0;
 const ROW: f32 = 40.0;
 const TILE: f32 = 86.0;
-const COLUMNS: usize = 4;
+const COLUMNS: usize = 5;
+const HEAD: f32 = PAD + 44.0 + 14.0;
 
 /// What the list shows for a query, the best answer first.
 pub fn found<'a>(entries: &'a [Entry], query: &str) -> Vec<&'a Entry> {
@@ -32,10 +33,15 @@ pub fn found<'a>(entries: &'a [Entry], query: &str) -> Vec<&'a Entry> {
 
 pub fn paint(ui: &mut Ui, m: &Model, w: f32, h: f32) {
     let inner = rect(PAD, PAD, w - 2.0 * PAD, h - PAD - FOOT);
+    ui.header(w, HEAD);
     match &m.view {
         StartView::Home => home(ui, m, inner),
         StartView::Folder(id) => match m.start.folder(*id) {
             Some(folder) => inside(ui, m, folder, inner),
+            None => home(ui, m, inner),
+        },
+        StartView::Fill(id) => match m.start.folder(*id) {
+            Some(folder) => fill(ui, m, folder, inner),
             None => home(ui, m, inner),
         },
         StartView::Edit(key) => super::panel_start_edit::paint(ui, m, key, inner),
@@ -48,80 +54,143 @@ fn link(ui: &mut Ui, right: f32, y: f32, words: &str, act: Act) -> f32 {
     let look = ui.look;
     let wide = ui.width(words, 12.0, 600) + 18.0;
     let r = rect(right - wide, y - 4.0, wide, 26.0);
-    ui.p.fill(r, 8.0, look.fill);
+    ui.raised(r, 8.0);
     ui.center(words, r, 12.0, 600, look.text);
     ui.hit(r, 8.0, act);
     r.x - 8.0
 }
 
-fn home(ui: &mut Ui, m: &Model, inner: Rect) {
+/// The search in the header of the page.
+fn search(ui: &mut Ui, m: &Model, inner: Rect, hint: &str, left: f32) {
     let look = ui.look;
-    let field = rect(inner.x, inner.y, inner.w, 44.0);
-    ui.field(field, &m.query, t("Tìm app, công cụ"), true);
+    let field = rect(inner.x + left, inner.y, inner.w - left, 44.0);
+    ui.field(field, &m.query, hint, true);
     let esc = rect(inner.right() - 46.0, inner.y + 11.0, 36.0, 22.0);
     ui.p.fill(esc, 6.0, look.fill);
     ui.center("Esc", esc, 12.0, 400, look.dim);
+}
 
-    let mut y = inner.y + 44.0 + 14.0;
+/// What lies between the header and the footer.
+fn below(inner: Rect) -> Rect {
+    let y = HEAD + 8.0;
+    rect(inner.x, y, inner.w, inner.bottom() - 6.0 - y)
+}
+
+/// Everything on this page scrolls together, so no pinned thing is ever out of reach.
+fn home(ui: &mut Ui, m: &Model, inner: Rect) {
+    let look = ui.look;
+    search(ui, m, inner, t("Tìm app, công cụ"), 0.0);
+    m.tiles.borrow_mut().clear();
+    let view = below(inner);
     let searching = !m.query.trim().is_empty();
-    let hidden = m.start.hide_all_apps;
-    let bottom = inner.bottom() - 8.0;
+    let hidden = m.start.hide_all_apps && !searching;
+    let pins: Vec<&str> = m
+        .start
+        .pins()
+        .iter()
+        .map(String::as_str)
+        .filter(|key| known(m, key))
+        .collect();
+    let list = found(&m.entries, &m.query);
+    let above = if searching {
+        0.0
+    } else {
+        34.0 + tiles_high(pins.len()) + 18.0
+    };
+    let below = if hidden {
+        0.0
+    } else {
+        32.0 + list.len().div_ceil(2).max(1) as f32 * ROW
+    };
+    let shift = m.scroll_by(above + below - view.h);
+    let before = ui.hits.len();
+    ui.p.clip(view);
+    let y = view.y - shift;
     if !searching {
-        let head = rect(inner.x, y, 200.0, 18.0);
-        ui.text(t("Đã ghim"), head, 13.0, 600, look.dim);
+        let head = rect(inner.x, y + 6.0, 200.0, 18.0);
+        ui.text(t("Đã ghim"), head, 13.0, 600, look.text);
         let words = if hidden {
             t("Hiện tất cả app")
         } else {
             t("Ẩn tất cả app")
         };
-        let left = link(ui, inner.right(), y, words, Act::AllApps);
-        link(ui, left, y, t("Folder mới"), Act::NewFolder(None));
-        y += 28.0;
-        let pins: Vec<&str> = m
-            .start
-            .pins()
-            .iter()
-            .map(String::as_str)
-            .filter(|key| known(m, key))
-            .collect();
-        if hidden {
-            let view = rect(inner.x, y, inner.w, bottom - y);
-            tiles(ui, m, &pins, view, true);
-            return;
-        }
-        let shown = &pins[..pins.len().min(2 * COLUMNS)];
-        let rows = shown.len().div_ceil(COLUMNS).max(1) as f32;
-        let high = if pins.is_empty() {
-            24.0
-        } else {
-            rows * (TILE + 8.0) - 8.0
-        };
-        tiles(ui, m, shown, rect(inner.x, y, inner.w, high), false);
-        y += high + 14.0;
+        let left = link(ui, inner.right(), head.y, words, Act::AllApps);
+        link(ui, left, head.y, t("Folder mới"), Act::NewFolder(None));
+        let area = rect(inner.x, y + 34.0, inner.w, tiles_high(pins.len()));
+        *m.tiles.borrow_mut() = tiles(ui, m, &pins, area, view);
     }
-    let list = found(&m.entries, &m.query);
-    let title = if searching {
-        t("Kết quả")
-    } else {
-        t("Tất cả app")
-    };
-    ui.text(title, rect(inner.x, y, 200.0, 18.0), 13.0, 600, look.dim);
-    let hint = rect(inner.x + 90.0, y, inner.w - 90.0, 18.0);
-    let words = t("Chuột phải để ghim, gắn tag, xếp folder");
-    ui.right(words, hint, 12.0, 400, look.faint);
-    y += 26.0;
-
-    let view = rect(inner.x, y, inner.w, bottom - y);
-    if list.is_empty() {
-        let words = if m.entries.is_empty() {
-            t("Đang đọc danh sách app…").to_string()
+    if !hidden {
+        let y = y + above;
+        let title = if searching {
+            t("Kết quả")
         } else {
-            tf("Không có app nào tên “{}”.", &[&m.query.trim()])
+            t("Tất cả app")
         };
-        let at = rect(view.x, view.y, view.w, 24.0);
-        ui.text(&words, at, 13.0, 400, look.dim);
-    } else {
-        rows(ui, m, &list, view, searching);
+        ui.text(
+            title,
+            rect(inner.x, y + 4.0, 200.0, 18.0),
+            13.0,
+            600,
+            look.text,
+        );
+        let hint = rect(inner.x + 90.0, y + 4.0, inner.w - 90.0, 18.0);
+        let words = t("Kéo app lên trên để ghim hoặc thả vào folder");
+        ui.right(words, hint, 12.0, 400, look.faint);
+        let area = rect(inner.x, y + 32.0, inner.w, 0.0);
+        rows(ui, m, &list, area, view, None);
+    }
+    ui.p.unclip();
+    ui.cut_hits(before, view.y);
+    carried(ui, m);
+}
+
+/// All apps with a mark at those that lie in the folder.
+fn fill(ui: &mut Ui, m: &Model, folder: &Folder, inner: Rect) {
+    let look = ui.look;
+    back(ui, inner);
+    let hint = tf("Thêm app vào {}", &[&folder_name(folder)]);
+    search(ui, m, inner, &hint, 54.0);
+    let view = below(inner);
+    let list = found(&m.entries, &m.query);
+    let shift = m.scroll_by(32.0 + list.len().div_ceil(2) as f32 * ROW - view.h);
+    let before = ui.hits.len();
+    ui.p.clip(view);
+    let y = view.y - shift;
+    let head = rect(inner.x, y + 4.0, inner.w, 18.0);
+    ui.text(t("Bấm để thêm hoặc lấy ra"), head, 13.0, 600, look.text);
+    let count = tf("{} app trong folder", &[&folder.apps.len()]);
+    ui.right(&count, head, 12.0, 400, look.accent);
+    let area = rect(inner.x, y + 32.0, inner.w, 0.0);
+    rows(ui, m, &list, area, view, Some(folder.id));
+    ui.p.unclip();
+    ui.cut_hits(before, view.y);
+}
+
+fn back(ui: &mut Ui, inner: Rect) {
+    let r = rect(inner.x, inner.y + 2.0, 40.0, 40.0);
+    ui.card(r);
+    ui.glyph(icons::BACK, r, 19.0, ui.look.text);
+    ui.hit(r, 12.0, Act::Back);
+}
+
+/// What hangs on the pointer, above everything else.
+fn carried(ui: &mut Ui, m: &Model) {
+    let Some(carry) = &m.carry else { return };
+    let look = ui.look;
+    let r = rect(carry.at.0 - 24.0, carry.at.1 - 24.0, 48.0, 48.0);
+    ui.p.fill(r, 13.0, look.tint.alpha(0.92));
+    ui.p.stroke(r, 13.0, 1.5, look.accent);
+    face(ui, m, &carry.key, r.inset(8.0, 8.0));
+}
+
+fn face(ui: &mut Ui, m: &Model, key: &str, r: Rect) {
+    match folder_id(key).and_then(|id| m.start.folder(id)) {
+        Some(folder) => folder_face(ui, m, folder, r.inset(-2.0, -2.0)),
+        None => {
+            if let Some(icon) = m.icons.get(key) {
+                ui.p.image_fit(&icon, r, 1.0);
+            }
+        }
     }
 }
 
@@ -135,18 +204,21 @@ fn known(m: &Model, key: &str) -> bool {
 /// The apps of one folder.
 fn inside(ui: &mut Ui, m: &Model, folder: &Folder, inner: Rect) {
     let look = ui.look;
-    let back = rect(inner.x, inner.y, 40.0, 40.0);
-    ui.card(back);
-    ui.glyph(icons::BACK, back, 19.0, look.text);
-    ui.hit(back, 12.0, Act::Back);
-    let spot = rect(back.right() + 12.0, inner.y, 40.0, 40.0);
+    back(ui, inner);
+    let spot = rect(inner.x + 52.0, inner.y + 2.0, 40.0, 40.0);
     folder_face(ui, m, folder, spot);
-    let words = rect(spot.right() + 12.0, inner.y, 280.0, 40.0);
-    ui.text(folder_name(folder), words, 18.0, 600, look.text);
-    let edit = rect(inner.right() - 90.0, inner.y + 2.0, 90.0, 36.0);
+    let edit = rect(inner.right() - 90.0, inner.y + 4.0, 90.0, 36.0);
     ui.button(edit, t("Chỉnh sửa"), Act::Edit(folder_key(folder.id)));
-    let y = inner.y + 56.0;
-    let view = rect(inner.x, y, inner.w, inner.bottom() - 8.0 - y);
+    let add = rect(edit.x - 8.0 - 116.0, edit.y, 116.0, 36.0);
+    more(ui, add, folder.id);
+    let words = rect(
+        spot.right() + 12.0,
+        inner.y,
+        add.x - spot.right() - 20.0,
+        44.0,
+    );
+    ui.text(folder_name(folder), words, 18.0, 600, look.text);
+    let view = below(inner);
     let apps: Vec<&str> = folder
         .apps
         .iter()
@@ -154,12 +226,33 @@ fn inside(ui: &mut Ui, m: &Model, folder: &Folder, inner: Rect) {
         .filter(|key| known(m, key))
         .collect();
     if apps.is_empty() {
-        let at = rect(view.x, view.y, view.w, 24.0);
-        let words = t("Folder trống. Chuột phải vào một app rồi chọn folder này.");
-        ui.text(words, at, 13.0, 400, look.dim);
+        let words = t("Folder này chưa có app nào.");
+        let at = rect(view.x, view.y + view.h * 0.32, view.w, 24.0);
+        ui.center(words, at, 14.0, 400, look.dim);
+        let add = rect(view.cx() - 80.0, at.bottom() + 12.0, 160.0, 42.0);
+        more(ui, add, folder.id);
         return;
     }
-    tiles(ui, m, &apps, view, true);
+    let shift = m.scroll_by(tiles_high(apps.len()) + 6.0 - view.h);
+    let before = ui.hits.len();
+    ui.p.clip(view);
+    let area = rect(view.x, view.y + 6.0 - shift, view.w, 0.0);
+    tiles(ui, m, &apps, area, view);
+    ui.p.unclip();
+    ui.cut_hits(before, view.y);
+}
+
+/// The way to fill a folder, always in the same colour.
+fn more(ui: &mut Ui, r: Rect, id: u32) {
+    let look = ui.look;
+    ui.p.fill(r, 12.0, look.accent);
+    let wide = ui.width(t("Thêm app"), 13.0, 600) + 24.0;
+    let left = r.cx() - wide / 2.0;
+    let sign = rect(left, r.y, 18.0, r.h);
+    ui.p.glyph(icons::PLUS, sign, 16.0, 2.2, look.on_accent);
+    let words = rect(left + 24.0, r.y, wide, r.h);
+    ui.text(t("Thêm app"), words, 13.0, 600, look.on_accent);
+    ui.hit(r, 12.0, Act::Fill(id));
 }
 
 /// What a folder without a name is called.
@@ -229,40 +322,42 @@ pub fn badge(ui: &Ui, right: f32, top: f32, tag: &Tag) -> f32 {
     wide
 }
 
-fn tiles(ui: &mut Ui, m: &Model, keys: &[&str], view: Rect, scrolls: bool) {
+fn tiles_high(count: usize) -> f32 {
+    match count.div_ceil(COLUMNS) {
+        0 => 24.0,
+        lines => lines as f32 * (TILE + 8.0) - 8.0,
+    }
+}
+
+/// `area` moves with the page, `view` is what can be seen of it. Returns where the tiles are.
+fn tiles(ui: &mut Ui, m: &Model, keys: &[&str], area: Rect, view: Rect) -> Vec<(String, Rect)> {
     let look = ui.look;
     if keys.is_empty() {
-        let r = rect(view.x, view.y, view.w, 24.0);
+        let r = rect(area.x, area.y, area.w, 24.0);
         ui.text(t("Chưa ghim app nào."), r, 13.0, 400, look.dim);
-        return;
+        return Vec::new();
     }
-    let lines = keys.len().div_ceil(COLUMNS) as f32;
-    let shift = if scrolls {
-        m.scroll_by(lines * (TILE + 8.0) - 8.0 - view.h)
-    } else {
-        0.0
-    };
-    let columns = view.columns(COLUMNS, 8.0);
-    ui.p.clip(view);
+    let to = m.carry.as_ref().and_then(|carry| carry.to.as_ref());
+    let columns = area.columns(COLUMNS, 8.0);
+    let mut out = Vec::new();
     for (i, key) in keys.iter().enumerate() {
         let column = columns[i % COLUMNS];
-        let y = view.y + (i / COLUMNS) as f32 * (TILE + 8.0) - shift;
+        let y = area.y + (i / COLUMNS) as f32 * (TILE + 8.0);
         let r = rect(column.x, y, column.w, TILE);
+        out.push((key.to_string(), r));
         if r.bottom() < view.y || r.y > view.bottom() {
             continue;
         }
         ui.card(r);
+        if to == Some(&Drop::Onto(key.to_string())) {
+            ui.p.fill(r, 12.0, look.accent.alpha(0.24));
+            ui.p.stroke(r, 12.0, 2.0, look.accent);
+        }
         let spot = rect(r.cx() - 18.0, r.y + 12.0, 36.0, 36.0);
-        let folder = folder_id(key).and_then(|id| m.start.folder(id));
-        let (name, act) = match folder {
-            Some(folder) => {
-                folder_face(ui, m, folder, spot.inset(-2.0, -2.0));
-                (folder_name(folder), Act::OpenFolder(folder.id))
-            }
+        face(ui, m, key, spot);
+        let (name, act) = match folder_id(key).and_then(|id| m.start.folder(id)) {
+            Some(folder) => (folder_name(folder), Act::OpenFolder(folder.id)),
             None => {
-                if let Some(icon) = m.icons.get(key) {
-                    ui.p.image_fit(&icon, spot, 1.0);
-                }
                 let name = m.entry(key).map_or("", |entry| entry.name.as_str());
                 (name, Act::Launch(key.to_string()))
             }
@@ -277,18 +372,37 @@ fn tiles(ui: &mut Ui, m: &Model, keys: &[&str], view: Rect, scrolls: bool) {
             ui.hit(seen, 12.0, act).alt = Some(Act::Edit(key.to_string()));
         }
     }
-    ui.p.unclip();
+    if let Some(Drop::At(at)) = to {
+        let line = match out.get(*at) {
+            Some((_, r)) => rect(r.x - 5.5, r.y + 6.0, 3.0, r.h - 12.0),
+            None => {
+                let r = out[out.len() - 1].1;
+                rect(r.right() + 2.5, r.y + 6.0, 3.0, r.h - 12.0)
+            }
+        };
+        ui.p.fill(line, 1.5, look.accent);
+    }
+    out
 }
 
-fn rows(ui: &mut Ui, m: &Model, list: &[&Entry], view: Rect, searching: bool) {
+/// With `folder` a click puts an app in or takes it out, otherwise it starts the app.
+fn rows(ui: &mut Ui, m: &Model, list: &[&Entry], area: Rect, view: Rect, folder: Option<u32>) {
     let look = ui.look;
-    let lines = list.len().div_ceil(2);
-    let shift = m.scroll_by(lines as f32 * ROW - view.h);
-    let columns = view.columns(2, 10.0);
-    ui.p.clip(view);
+    let searching = !m.query.trim().is_empty();
+    if list.is_empty() {
+        let words = if m.entries.is_empty() {
+            t("Đang đọc danh sách app…").to_string()
+        } else {
+            tf("Không có app nào tên “{}”.", &[&m.query.trim()])
+        };
+        let at = rect(area.x, area.y, area.w, 24.0);
+        ui.text(&words, at, 13.0, 400, look.dim);
+        return;
+    }
+    let columns = area.columns(2, 10.0);
     for (i, entry) in list.iter().enumerate() {
         let column = columns[i % 2];
-        let y = view.y + (i / 2) as f32 * ROW - shift;
+        let y = area.y + (i / 2) as f32 * ROW;
         let r = rect(column.x, y, column.w, ROW - 2.0);
         if r.bottom() < view.y || r.y > view.bottom() {
             continue;
@@ -300,14 +414,38 @@ fn rows(ui: &mut Ui, m: &Model, list: &[&Entry], view: Rect, searching: bool) {
             let spot = rect(r.x + 8.0, r.y + 7.0, 24.0, 24.0);
             ui.p.image_fit(&icon, spot, 1.0);
         }
+        let end = rect(r.right() - 34.0, r.cy() - 15.0, 30.0, 30.0);
         let tag = m.start.tag(&entry.id);
-        let taken = tag.map_or(0.0, |tag| badge(ui, r.right() - 8.0, r.cy() - 8.5, tag));
-        let words = rect(r.x + 43.0, r.y, r.w - 53.0 - taken, r.h);
+        let taken = tag.map_or(0.0, |tag| badge(ui, end.x - 4.0, r.cy() - 8.5, tag) + 6.0);
+        let words = rect(r.x + 43.0, r.y, end.x - r.x - 47.0 - taken, r.h);
         ui.text(&entry.name, words, 13.0, 400, look.text);
         let seen = cut(r, view);
+        let home = m.start.home_of(&entry.id);
+        if let Some(id) = folder {
+            let inside = home == Some(id);
+            let mark = end.center(22.0, 22.0);
+            if inside {
+                ui.p.fill(mark, 7.0, look.accent);
+                ui.p.glyph(icons::CHECK, mark, 15.0, 2.4, look.on_accent);
+            } else {
+                ui.well(mark, 7.0);
+                ui.p.glyph(icons::PLUS, mark, 13.0, 2.0, look.dim);
+            }
+            ui.hit(seen, 10.0, Act::PutIn(entry.id.clone(), id));
+            continue;
+        }
         ui.hit(seen, 10.0, Act::Launch(entry.id.clone())).alt = Some(Act::Edit(entry.id.clone()));
+        let pinned = home.is_some() || m.start.pinned(&entry.id);
+        if pinned {
+            ui.p.fill(end.inset(2.0, 2.0), 8.0, look.accent.alpha(0.2));
+        }
+        let color = if pinned { look.accent } else { look.faint };
+        ui.glyph(icons::PIN, end, 16.0, color);
+        let seen = cut(end, view);
+        if seen.h > 8.0 {
+            ui.hit(seen, 8.0, Act::PinStart(entry.id.clone()));
+        }
     }
-    ui.p.unclip();
 }
 
 /// The part of a row that is inside its list.
@@ -318,8 +456,7 @@ pub fn cut(r: Rect, view: Rect) -> Rect {
 
 fn foot(ui: &mut Ui, m: &Model, r: Rect) {
     let look = ui.look;
-    ui.p.fill(r, 0.0, look.fill);
-    ui.line(rect(r.x, r.y, r.w, 1.0));
+    ui.footer(r);
     ui.p.circle(r.x + 32.0, r.cy(), 16.0, look.accent);
     ui.p.circle(r.x + 32.0, r.cy(), 15.0, look.tint.mix(look.accent, 0.28));
     ui.center("Z", rect(r.x + 16.0, r.y, 32.0, r.h), 14.0, 600, look.text);

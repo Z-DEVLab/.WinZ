@@ -549,8 +549,11 @@ mod tests {
             y: 0.5,
         };
         let spots = Spots::from([(PillId::Usage, aside)]);
-        let zone = reveal_zone(&arrange(SCREEN, Edge::Bottom, &spots, size), SCREEN);
-        assert!(zone.y > SCREEN.1 - 4.0 && zone.x > 100.0, "{zone:?}");
+        let pills = arrange(SCREEN, Edge::Bottom, &spots, size);
+        let zone = reveal_zone(&pills, SCREEN);
+        let last = pills[PillId::Main as usize].rect.right();
+        assert!((zone.right() - last - 120.0).abs() < 0.1, "{zone:?}");
+        assert!(zone.y > SCREEN.1 - 4.0);
     }
 
     #[test]

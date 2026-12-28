@@ -69,7 +69,8 @@ impl<A: Clone> Ui<'_, '_, A> {
     /// Let into the panel: fields, lists and tracks.
     pub fn well(&self, r: Rect, radius: f32) {
         self.p.fill(r, radius, self.look.well);
-        self.p.stroke(r, radius, 1.0, self.look.line.alpha(self.look.line.a * 0.6));
+        self.p
+            .stroke(r, radius, 1.0, self.look.line.alpha(self.look.line.a * 0.6));
     }
     /// The dark strip at the top of a panel, with a line below it.
     pub fn header(&self, w: f32, h: f32) {

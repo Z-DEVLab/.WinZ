@@ -61,6 +61,7 @@ pub fn lines(m: &Model) -> Vec<Line<'_>> {
 
 pub fn paint(ui: &mut Ui, m: &Model, w: f32, h: f32) {
     let look = ui.look;
+    ui.header(w, HEAD);
     let title = "Task Manager";
     ui.text(title, rect(PAD, 0.0, 140.0, HEAD), 18.0, 600, look.text);
     let tabs = [
@@ -75,17 +76,15 @@ pub fn paint(ui: &mut Ui, m: &Model, w: f32, h: f32) {
     ui.hit(close, 10.0, Act::Close);
     let native = rect(close.x - 10.0 - 160.0, 12.0, 160.0, 36.0);
     ui.button(native, t("Mở bản của Windows"), Act::WindowsTaskManager);
-    ui.line(rect(0.0, HEAD, w, 1.0));
     match m.tab {
         TaskTab::Processes => {
             let left = PAD + 142.0 + 220.0 + 14.0;
             let field = rect(left, 12.0, native.x - 10.0 - left, 36.0);
             ui.field(field, &m.query, t("Tìm tiến trình"), false);
-            processes(
-                ui,
-                m,
-                rect(PAD, HEAD + 10.0, w - 2.0 * PAD, h - HEAD - 20.0),
-            );
+            let band = rect(0.0, HEAD, w, TOP + 12.0);
+            ui.p.fill(band, 0.0, look.well);
+            ui.line(rect(0.0, band.bottom(), w, 1.0));
+            processes(ui, m, rect(PAD, HEAD + 6.0, w - 2.0 * PAD, h - HEAD - 6.0));
         }
         TaskTab::Performance => {
             panel_performance::paint(ui, m, rect(0.0, HEAD + 1.0, w, h - HEAD - 1.0));
@@ -165,7 +164,7 @@ fn processes(ui: &mut Ui, m: &Model, r: Rect) {
         ui.hit(cell.inset(3.0, 0.0), 9.0, Act::Sort(column));
     }
 
-    let view = rect(r.x, r.y + TOP + 6.0, r.w, r.h - TOP - 6.0);
+    let view = rect(r.x, r.y + TOP + 7.0, r.w, r.h - TOP - 7.0);
     let list = lines(m);
     if list.is_empty() {
         let words = if m.rows.is_empty() {
@@ -185,7 +184,10 @@ fn processes(ui: &mut Ui, m: &Model, r: Rect) {
         if at.bottom() < view.y || at.y > view.bottom() {
             continue;
         }
-        ui.line(rect(at.x, at.y, at.w, 1.0));
+        if i > 0 {
+            let soft = look.line.alpha(look.line.a * 0.5);
+            ui.p.fill(rect(at.x, at.y, at.w, 1.0), 0.0, soft);
+        }
         let place = |i: usize| rect(cells[i].x, at.y, cells[i].w, ROW);
         let end = rect(
             cells[6].right() + 4.0,

@@ -4,7 +4,7 @@ use crate::core::apps::{BarApp, Entry};
 use crate::core::bar::BarSettings;
 use crate::core::look::Look;
 use crate::core::machine::{Lines, Machine};
-use crate::core::start::Start;
+use crate::core::start::{Drop, Start};
 use crate::core::text::Moment;
 use crate::core::tray::Id as TrayId;
 use crate::core::usage::{History, Order, ProcRow, Sample};
@@ -13,6 +13,7 @@ use crate::platform::notes::Note;
 use crate::platform::power::Battery;
 use crate::platform::weather::Weather;
 use smooth_compose::Bitmap;
+use smooth_shapes::Rect;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -37,6 +38,8 @@ pub enum Shown {
 pub enum StartView {
     Home,
     Folder(u32),
+    /// All apps, to choose what lies in the folder.
+    Fill(u32),
     /// Name, icon, tag and place of one thing.
     Edit(String),
 }
@@ -47,6 +50,14 @@ pub enum Typing {
     Query,
     Name,
     Tag,
+}
+
+/// Something of Start that hangs on the pointer.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Carry {
+    pub key: String,
+    pub at: (f32, f32),
+    pub to: Option<Drop>,
 }
 
 enum Picture {
@@ -139,6 +150,9 @@ pub struct Model {
     pub start: Start,
     pub view: StartView,
     pub typing: Typing,
+    pub carry: Option<Carry>,
+    /// The pinned tiles as they were painted last.
+    pub tiles: RefCell<Vec<(String, Rect)>>,
     pub icons: Icons,
     pub first_app: usize,
     pub tray: Vec<TrayItem>,

@@ -5,6 +5,7 @@ use crate::platform::brightness;
 use crate::platform::overlay::pointer;
 use crate::platform::windows::playing;
 use crate::ui::kit::{Act, Hit, Panel};
+use crate::ui::model::StartView;
 use crate::ui::panel_start;
 use smooth_shapes::{rect, Rect};
 use std::time::{Duration, Instant};
@@ -112,9 +113,21 @@ impl App {
         }
         let way = (x - press.from.0).hypot(y - press.from.1);
         let on = press.on;
+        if on == Where::Page {
+            let taken = press.act.clone().filter(|_| way > DRAG_AFTER);
+            let key = match &self.m.carry {
+                Some(carry) => Some(carry.key.clone()),
+                None => taken.and_then(|act| self.can_carry(&act)),
+            };
+            if let Some(key) = key {
+                let _ = self.scene.hover(None, None);
+                self.carry(key, x, y);
+            }
+            return;
+        }
         if self.m.bar.locked {
             // The button that unlocks them is in there.
-            if way > ASK_AFTER && matches!(on, Where::Pill(_)) {
+            if way > ASK_AFTER {
                 self.press = None;
                 self.overlay.capture(false);
                 if self.open != Some(Panel::Quick) {
@@ -224,6 +237,10 @@ impl App {
             return;
         };
         self.overlay.capture(false);
+        if self.m.carry.is_some() {
+            self.put_down();
+            return;
+        }
         if press.dragging.is_some() {
             if let Some(spots) = press.spots {
                 self.drop_pill(spots);
@@ -254,6 +271,7 @@ impl App {
 
     /// The pointer was taken away while a button was down.
     pub(super) fn press_lost(&mut self) {
+        self.page_stale |= self.m.carry.take().is_some();
         if self.press.take().is_some_and(|p| p.dragging.is_some()) {
             self.lay_out(self.scene.motion.panel());
         }
@@ -490,7 +508,10 @@ impl App {
                 .first()
                 .map(|entry| entry.id.clone());
             if let Some(id) = first {
-                self.act(Act::Launch(id));
+                self.act(match self.m.view {
+                    StartView::Fill(folder) => Act::PutIn(id, folder),
+                    _ => Act::Launch(id),
+                });
             }
         }
     }

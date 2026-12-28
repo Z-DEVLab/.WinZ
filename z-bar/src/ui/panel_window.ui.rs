@@ -7,6 +7,7 @@ use winz_shared::{t, tf};
 
 const PAD: f32 = 14.0;
 const SHOWN: usize = 6;
+const HEAD: f32 = 52.0;
 
 pub fn width(app: Option<&BarApp>) -> f32 {
     match app.map_or(0, |app| app.wins.len()) {
@@ -19,28 +20,43 @@ pub fn width(app: Option<&BarApp>) -> f32 {
 pub fn paint(ui: &mut Ui, m: &Model, app: &BarApp, w: f32) -> f32 {
     let look = ui.look;
     let inner = w - 2.0 * PAD;
-    let mut y = PAD;
+    let mut y = 12.0;
+    ui.header(w, HEAD);
     let source = m.source(app);
     if let Some(icon) = m.icons.get(&source) {
         ui.p.image_fit(&icon, rect(PAD, y + 1.0, 26.0, 26.0), 1.0);
     }
+    let words = if app.pinned {
+        t("Bỏ ghim")
+    } else {
+        t("Ghim vào thanh")
+    };
+    let pin_wide = ui.width(words, 12.0, 600) + 38.0;
     ui.text(
         &app.name,
-        rect(PAD + 36.0, y, inner - 76.0, 28.0),
+        rect(PAD + 36.0, y, inner - 44.0 - pin_wide, 28.0),
         15.0,
         600,
         look.text,
     );
-    let pin = rect(w - PAD - 30.0, y - 1.0, 30.0, 30.0);
+    let pin = rect(w - PAD - pin_wide, y - 1.0, pin_wide, 30.0);
     let color = if app.pinned {
         ui.p.fill(pin, 9.0, look.accent);
         look.on_accent
     } else {
+        ui.raised(pin, 9.0);
         look.text
     };
-    ui.glyph(icons::PIN, pin, 18.0, color);
+    ui.glyph(
+        icons::PIN,
+        rect(pin.x + 7.0, pin.y, 18.0, pin.h),
+        16.0,
+        color,
+    );
+    let label = rect(pin.x + 29.0, pin.y, pin_wide, pin.h);
+    ui.text(words, label, 12.0, 600, color);
     ui.hit(pin, 9.0, Act::PinBar(app.key.clone()));
-    y += 28.0 + 10.0;
+    y = HEAD + 12.0;
 
     let n = app.wins.len().min(SHOWN);
     if n > 0 {

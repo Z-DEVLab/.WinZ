@@ -43,6 +43,7 @@ impl App {
             Act::PinStart(_)
             | Act::Edit(_)
             | Act::OpenFolder(_)
+            | Act::Fill(_)
             | Act::Back
             | Act::AllApps
             | Act::NewFolder(_)

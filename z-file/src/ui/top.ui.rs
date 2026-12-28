@@ -20,6 +20,7 @@ fn place_icon(place: &Place) -> &'static str {
 
 /// Returns where the button to maximize is: Windows shows its layouts there.
 pub fn paint(ui: &mut Ui, m: &Model, w: f32) -> Rect {
+    ui.header(w, 108.0);
     let mut right = w - 10.0;
     let mut maximize = Rect::default();
     let bigger = if m.zoomed {
@@ -46,7 +47,6 @@ pub fn paint(ui: &mut Ui, m: &Model, w: f32) -> Rect {
     }
     tabs(ui, m, right - 12.0);
     tools(ui, m, w);
-    ui.line(rect(0.0, 107.0, w, 1.0));
     maximize
 }
 
@@ -62,7 +62,7 @@ fn tabs(ui: &mut Ui, m: &Model, end: f32) {
         }
         let on = i == m.tab;
         if on {
-            ui.p.fill(r, 11.0, ui.look.fill);
+            ui.raised(r, 11.0);
         }
         ui.hit(r, 11.0, Act::Tab(i));
         let icon = rect(r.x + 10.0, r.y, 20.0, r.h);
@@ -115,7 +115,7 @@ fn tools(ui: &mut Ui, m: &Model, w: f32) {
         ui.hit(r, 10.0, Act::Preview);
         right -= 8.0 + 2.0 * 38.0 + 6.0;
         let both = rect(right, y, 2.0 * 38.0 + 6.0, 42.0);
-        ui.p.fill(both, 12.0, ui.look.fill);
+        ui.well(both, 12.0);
         for (i, (icon, view)) in [(icons::LIST, View::List), (icons::GRID, View::Grid)]
             .into_iter()
             .enumerate()
@@ -141,7 +141,7 @@ fn tools(ui: &mut Ui, m: &Model, w: f32) {
 }
 
 fn search(ui: &mut Ui, m: &Model, r: Rect) {
-    ui.p.fill(r, 12.0, ui.look.fill);
+    ui.well(r, 12.0);
     ui.hit(r, 12.0, Act::Search);
     let icon = rect(r.x + 10.0, r.y, 20.0, r.h);
     let on = m.typing(&What::Search);
@@ -171,7 +171,7 @@ fn search(ui: &mut Ui, m: &Model, r: Rect) {
 }
 
 fn address(ui: &mut Ui, m: &Model, r: Rect) {
-    ui.p.fill(r, 12.0, ui.look.fill);
+    ui.well(r, 12.0);
     ui.hit(r, 12.0, Act::Address);
     if let Some(typing) = m.typing(&What::Address) {
         let wrong = typing.trouble.is_some();

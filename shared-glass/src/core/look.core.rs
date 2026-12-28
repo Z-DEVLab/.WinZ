@@ -267,7 +267,10 @@ mod tests {
                 for behind in [rgb(0x000000), rgb(0xffffff)] {
                     let panel = seen(*glass, behind);
                     let head = over(look.deep, panel);
-                    assert!(head.luminance() < panel.luminance(), "{name}");
+                    // Clear light glass takes the colour of what is behind it.
+                    if look.dark || behind != rgb(0x000000) {
+                        assert!(head.luminance() < panel.luminance(), "{name}");
+                    }
                     assert!(look.text.contrast(head) >= 4.5, "{name}");
                     assert!(look.dim.contrast(head) >= 3.0, "{name}");
                     assert!(head.alpha(1.0) != Color::BLACK, "{name}");

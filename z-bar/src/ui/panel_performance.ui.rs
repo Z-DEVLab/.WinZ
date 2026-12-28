@@ -127,6 +127,7 @@ pub fn part_of(m: &Model, metric: Metric) -> String {
 
 pub fn paint(ui: &mut Ui, m: &Model, r: Rect) {
     let look = ui.look;
+    ui.p.fill(rect(r.x, r.y, SIDE, r.h), 0.0, ui.look.well);
     ui.line(rect(r.x + SIDE, r.y, 1.0, r.h));
     let all = parts(m);
     let view = rect(r.x + 10.0, r.y + 8.0, SIDE - 20.0, r.h - 16.0);
@@ -212,7 +213,7 @@ fn graph(ui: &mut Ui, r: Rect, name: &str, top: &str, lines: &[(&[f32], bool)]) 
     ui.text(name, words, 12.0, 400, look.dim);
     ui.right(top, words, 12.0, 400, look.dim);
     let field = rect(r.x, r.y + 20.0, r.w, r.h - 38.0);
-    ui.p.fill(field, 8.0, look.fill);
+    ui.well(field, 8.0);
     let grid = look.line.alpha(look.line.a * 0.6);
     let rows = if field.h > 150.0 { 10 } else { 4 };
     for i in 1..rows {
