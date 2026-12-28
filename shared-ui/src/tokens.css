@@ -1,0 +1,93 @@
+:root {
+  --winz-font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --winz-font-mono: "Cascadia Code", Consolas, monospace;
+  --winz-ease-spring: cubic-bezier(0.2, 1.4, 0.4, 1);
+  --winz-danger: #f87171;
+  --winz-warning: #fbbf24;
+
+  --winz-accent: #34d399;
+  --winz-gradient: #5eead4;
+  --winz-tint: 7, 27, 24;
+  --winz-on-accent: #04241c;
+  --winz-opacity: 0.84;
+}
+
+[data-look] {
+  --winz-text: #f3f6f7;
+  --winz-text-2: #c9d2d6;
+  --winz-text-3: #a3afb5;
+  --winz-hover: rgba(255, 255, 255, 0.09);
+  --winz-fill: rgba(255, 255, 255, 0.075);
+  --winz-line: rgba(255, 255, 255, 0.13);
+  --winz-rim: rgba(255, 255, 255, 0.2);
+  --winz-near: color-mix(in srgb, rgb(var(--winz-tint)) 66%, var(--winz-accent));
+  --winz-far: color-mix(in srgb, rgb(var(--winz-tint)) 68%, var(--winz-gradient));
+}
+
+[data-look="light"] {
+  --winz-text: #141a24;
+  --winz-text-2: #38435a;
+  --winz-text-3: #4e5a70;
+  --winz-hover: rgba(20, 40, 80, 0.09);
+  --winz-fill: rgba(20, 40, 80, 0.07);
+  --winz-line: rgba(20, 40, 80, 0.14);
+  --winz-rim: rgba(255, 255, 255, 0.8);
+  --winz-danger: #b91c1c;
+  --winz-warning: #92600a;
+}
+
+[data-glass="soft"] {
+  --winz-panel-share: calc(var(--winz-opacity) * 70%);
+  --winz-bar-bg: linear-gradient(
+    105deg,
+    color-mix(in srgb, var(--winz-near) 34%, transparent),
+    color-mix(in srgb, rgb(var(--winz-tint)) 40%, transparent) 50%,
+    color-mix(in srgb, var(--winz-far) 36%, transparent)
+  );
+  --winz-bar-filter: blur(16px) saturate(1.6) brightness(0.72);
+  --winz-panel-bg: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--winz-near) var(--winz-panel-share), transparent),
+    color-mix(in srgb, rgb(var(--winz-tint)) calc(var(--winz-opacity) * 76%), transparent) 50%,
+    color-mix(in srgb, var(--winz-far) var(--winz-panel-share), transparent)
+  );
+  --winz-panel-filter: blur(26px) saturate(1.6) brightness(0.62);
+  --winz-glass-edge: color-mix(in srgb, var(--winz-accent) 34%, transparent);
+  --winz-glass-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--winz-accent) 62%, #fff8),
+    0 12px 30px rgba(6, 20, 28, 0.28);
+}
+
+[data-glass="soft"][data-look="light"] {
+  --winz-bar-bg: linear-gradient(
+    105deg,
+    rgba(var(--winz-tint), 0.62),
+    rgba(var(--winz-tint), 0.5)
+  );
+  --winz-bar-filter: blur(18px) saturate(1.4) brightness(1.5);
+  --winz-panel-bg: rgba(var(--winz-tint), calc(var(--winz-opacity) * 0.9));
+  --winz-panel-filter: blur(26px) saturate(1.4) brightness(1.5);
+}
+
+[data-glass="flat"] {
+  --winz-bar-bg: rgba(var(--winz-tint), 0.86);
+  --winz-bar-filter: blur(30px) saturate(1.5);
+  --winz-panel-bg: rgba(var(--winz-tint), calc(var(--winz-opacity) + 0.06));
+  --winz-panel-filter: blur(30px) saturate(1.5);
+  --winz-glass-edge: var(--winz-line);
+  --winz-glass-shadow: inset 0 1px 0 var(--winz-rim), 0 14px 36px rgba(6, 20, 28, 0.34);
+}
+
+.winz-glass,
+.winz-panel {
+  background: var(--winz-bar-bg);
+  backdrop-filter: var(--winz-bar-filter);
+  border: 1px solid var(--winz-glass-edge);
+  box-shadow: var(--winz-glass-shadow);
+  color: var(--winz-text);
+}
+
+.winz-panel {
+  background: var(--winz-panel-bg);
+  backdrop-filter: var(--winz-panel-filter);
+}

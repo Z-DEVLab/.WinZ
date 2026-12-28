@@ -1,0 +1,14 @@
+#[path = "app.core.rs"]
+pub mod app;
+#[path = "config.core.rs"]
+pub mod config;
+#[path = "error.core.rs"]
+pub mod error;
+#[path = "hotkey.core.rs"]
+pub mod hotkey;
+#[path = "hub.core.rs"]
+pub mod hub;
+#[path = "locale.core.rs"]
+pub mod locale;
+#[path = "theme.core.rs"]
+pub mod theme;

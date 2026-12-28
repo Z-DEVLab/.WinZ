@@ -1,0 +1,25 @@
+{
+  "name": "winz-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "license": "GPL-3.0-only",
+  "workspaces": [
+    "shared-ui",
+    "z-hub"
+  ],
+  "scripts": {
+    "dev:z-bar": "cargo run -p z-bar -- --try",
+    "build:z-bar": "cargo build -p z-bar --release --locked",
+    "dev:z-file": "cargo run -p z-file",
+    "build:z-file": "cargo build -p z-file --release --locked",
+    "dev:z-hub": "npm --workspace=z-hub run tauri -- dev",
+    "build:z-hub": "npm --workspace=z-hub run tauri -- build",
+    "typecheck": "npm --workspace=shared-ui run typecheck && npm --workspace=z-hub run typecheck",
+    "check:rust": "cargo check --workspace --all-targets && cargo clippy --workspace --all-targets && cargo test --workspace",
+    "fmt:check": "cargo fmt -p winz-shared -p winz-glass -p z-hub -p z-bar -p z-file -- --check",
+    "check:z-bar": "cargo clippy -p z-bar -p winz-glass -p smooth-compose --all-targets --locked -- -D warnings && cargo test -p z-bar -p winz-glass -p smooth-compose --locked",
+    "check:z-file": "cargo clippy -p z-file -p rf-win -p winz-glass --all-targets --locked -- -D warnings && cargo test -p z-file -p rf-win -p winz-glass --locked",
+    "check": "npm run check:rust && npm run typecheck && npm run build:ui",
+    "build:ui": "npm --workspace=z-hub run build"
+  }
+}

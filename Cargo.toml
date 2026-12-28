@@ -1,0 +1,42 @@
+[workspace]
+resolver = "2"
+members = [
+    "shared-rust",
+    "shared-glass",
+    "z-hub/src-tauri",
+    "z-bar",
+    "z-bar/vendor/smooth-shapes",
+    "z-bar/vendor/smooth-motion",
+    "z-bar/vendor/smooth-compose",
+    "z-file",
+    "z-file/vendor/rf-win",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+authors = ["Zenn"]
+repository = "https://github.com/Z-DEVLab/.WinZ"
+
+[workspace.lints.rust]
+unused_must_use = "warn"
+unsafe_op_in_unsafe_fn = "allow"
+
+[workspace.lints.clippy]
+unwrap_used = "warn"
+dbg_macro = "warn"
+todo = "warn"
+unimplemented = "warn"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+notify = "7"
+dirs = "6"
+winz-shared = { path = "shared-rust" }
+winz-glass = { path = "shared-glass" }
+smooth-shapes = { path = "z-bar/vendor/smooth-shapes" }
+smooth-motion = { path = "z-bar/vendor/smooth-motion" }
+smooth-compose = { path = "z-bar/vendor/smooth-compose" }

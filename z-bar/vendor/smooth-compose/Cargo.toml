@@ -1,0 +1,44 @@
+[package]
+name = "smooth-compose"
+description = "Glass, shadows, text and springs on the Windows compositor"
+version = "0.5.0"
+edition = "2021"
+authors = ["Smooth contributors"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/fursonek/smooth"
+publish = false
+
+[dependencies]
+smooth-shapes.workspace = true
+smooth-motion.workspace = true
+windows-core = "0.62"
+windows-numerics = "0.3"
+
+[dependencies.windows]
+version = "0.62"
+features = [
+    "Foundation",
+    "Foundation_Numerics",
+    "Graphics_DirectX",
+    "Graphics_Effects",
+    "UI",
+    "UI_Composition",
+    "UI_Composition_Desktop",
+    "Win32_Foundation",
+    "Win32_Graphics_Direct2D",
+    "Win32_Graphics_Direct2D_Common",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_DirectComposition",
+    "Win32_Graphics_DirectWrite",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Imaging",
+    "Win32_System_LibraryLoader",
+    "Win32_System_WinRT",
+    "Win32_System_WinRT_Composition",
+    "Win32_System_WinRT_Graphics_Direct2D",
+]
+
+[lints]

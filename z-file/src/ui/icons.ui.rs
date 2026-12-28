@@ -1,0 +1,45 @@
+//! Line icons on a field of 24 by 24.
+pub use winz_glass::kit::SEARCH;
+
+pub const FOLDER: &str = "M3.5 6.5a1.5 1.5 0 0 1 1.5-1.5h4l2.2 2.5H19A1.5 1.5 0 0 1 20.5 9v8.5A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z";
+pub const IMAGE: &str = "M4 5h16v14H4zM4 16l5-5 4 4 2.500-2.500L20 17M15.500 8.500v.1";
+pub const DOC: &str = "M6 3.500h8l4 4V20.500H6zM14 3.500v4h4M9 12h6M9 15.500h6";
+pub const MUSIC: &str = "M9 17.5V6l10-2v11.5M9 17.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0M19 15.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0";
+pub const FILM: &str = "M4 5h16v14H4zM8 5v14M16 5v14M4 12h4M16 12h4";
+pub const ZIP: &str = "M4 5h16v14H4zM12 5v2M12 9v2M12 13v3";
+pub const CODE: &str = "M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5";
+pub const HOME: &str = "M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z";
+pub const DESKTOP: &str = "M4 5h16v11H4zM9 20h6M12 16v4";
+pub const DOWNLOAD: &str = "M12 4v11M7 10.500l5 5 5-5M5 20h14";
+pub const DISK: &str = "M4 13l2.500-8h11L20 13v6H4zM4 13h16M16 16h.5";
+pub const TRASH: &str = "M5 7h14M9.500 7V4.500h5V7M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5";
+pub const COPY: &str = "M9 9h11v11H9zM5.500 15H4V4h11v1.500";
+pub const MOVE: &str = "M4 18.500V6h5l2 2.500h9V12M12 17h8M17 14l3 3-3 3";
+pub const RENAME: &str = "M4 20h4L19 9l-4-4L4 16zM13 7l4 4";
+pub const LIST: &str = "M8.500 6.500H20M8.500 12H20M8.500 17.500H20M4 6.500h.5M4 12h.5M4 17.500h.5";
+pub const GRID: &str =
+    "M4.500 4.500h6v6h-6zM13.500 4.500h6v6h-6zM4.500 13.500h6v6h-6zM13.500 13.500h6v6h-6z";
+pub const PANE: &str = "M4 5h16v14H4zM14.500 5v14";
+pub const PLUS: &str = "M12 5v14M5 12h14";
+pub const MIN: &str = "M6 12h12";
+pub const SQUARE: &str = "M6.500 6.500h11v11h-11z";
+pub const CLOSE: &str = "M6 6l12 12M18 6L6 18";
+pub const LEFT: &str = "M14.500 5.500L8 12l6.500 6.500";
+pub const RIGHT: &str = "M9.500 5.500L16 12l-6.500 6.500";
+pub const DOWN: &str = "M5.500 9.500L12 16l6.500-6.500";
+pub const UP: &str = "M12 19V5M6 11l6-6 6 6";
+pub const GEAR: &str = "M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M10.3 3.5h3.4l.6 2.4 1.7 1 2.4-.7 1.7 3-1.8 1.7v2l1.8 1.8-1.7 3-2.4-.7-1.7 1-.6 2.4h-3.4l-.6-2.4-1.7-1-2.4.7-1.7-3 1.8-1.8v-2L3.900 9.200l1.700-3 2.400.700 1.700-1z";
+pub const CHECK: &str = "M5 12.500l4.500 4.500L19 7.500";
+pub const PIN: &str = "M9 4h6M10 4v6l-3 3.500h10L14 10V4M12 13.500V20";
+pub const TERMINAL: &str = "M5 7.5l4.5 4.5L5 16.5M12 17h7";
+pub const REFRESH: &str = "M19 12a7 7 0 1 1-2.200-5.100M19.500 4v4h-4";
+pub const PASTE: &str = "M7 5h10v15H7zM9.500 3.500h5v3h-5z";
+pub const PLAY: &str = "M7.500 5v14l11-7z";
+pub const PAUSE: &str = "M8.500 5.500v13M15.500 5.500v13";
+pub const APPS: &str = "M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM16.500 13.500v6M13.500 16.500h6";
+pub const TEXT: &str = "M5 6h14M12 6v13M9 19h6";
+pub const LINK: &str = "M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1";
+pub const OUT: &str = "M12 19V8M8 12l4-4 4 4M12 5v.1";
+pub const MORE: &str = "M6 12h.1M12 12h.1M18 12h.1";
+pub const UNDO: &str = "M9 7L4.5 11.500L9 16M5 11.500h9a5 5 0 0 1 0 10h-2";
+pub const BACK_SIZE: &str = "M5 9h10v10H5zM9 9V5h10v10h-4";

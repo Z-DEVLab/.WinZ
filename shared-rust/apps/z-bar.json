@@ -1,0 +1,111 @@
+{
+  "id": "z-bar",
+  "name": "Z Bar",
+  "description": "Thanh pill kính thay cho Taskbar",
+  "settings": [
+    {
+      "key": "startMark",
+      "type": "choice",
+      "label": "Nút Start",
+      "hint": "Chuyển động khi rê chuột và khi Start mở",
+      "default": "fold",
+      "options": [
+        { "value": "fold", "label": "Z gấp", "icon": "mark-fold" },
+        { "value": "orbit", "label": "Quỹ đạo", "icon": "mark-orbit" },
+        { "value": "gem", "label": "Viên ngọc", "icon": "mark-gem" },
+        { "value": "bloom", "label": "Hoa nở", "icon": "mark-bloom" }
+      ]
+    },
+    {
+      "key": "layout",
+      "type": "choice",
+      "label": "Cách xếp",
+      "hint": "Kéo tự do thì pill bám được cả 4 cạnh",
+      "default": "row",
+      "options": [
+        { "value": "row", "label": "Một hàng ở giữa" },
+        { "value": "free", "label": "Kéo tự do" }
+      ]
+    },
+    {
+      "key": "edge",
+      "type": "choice",
+      "label": "Cạnh màn hình",
+      "hint": "Trái và phải sẽ xếp dọc",
+      "default": "bottom",
+      "options": [
+        { "value": "bottom", "label": "Dưới" },
+        { "value": "top", "label": "Trên" },
+        { "value": "left", "label": "Trái" },
+        { "value": "right", "label": "Phải" }
+      ]
+    },
+    {
+      "key": "size",
+      "type": "choice",
+      "label": "Cỡ thanh",
+      "hint": "Bo góc tự theo chiều cao",
+      "default": "standard",
+      "options": [
+        { "value": "compact", "label": "Gọn 46" },
+        { "value": "standard", "label": "Chuẩn 50" },
+        { "value": "roomy", "label": "Thoáng 54" }
+      ]
+    },
+    {
+      "key": "usage",
+      "type": "multi",
+      "label": "Pill Usage",
+      "hint": "Chọn mục muốn hiện, bật ít nhất một mục",
+      "min": 1,
+      "default": ["cpu", "ram"],
+      "options": [
+        { "value": "cpu", "label": "CPU" },
+        { "value": "ram", "label": "RAM" },
+        { "value": "gpu", "label": "GPU" },
+        { "value": "net", "label": "NET" }
+      ]
+    },
+    {
+      "key": "windowTitle",
+      "type": "switch",
+      "label": "Tên cửa sổ đang mở",
+      "hint": "Hiện cạnh các icon app",
+      "default": true
+    },
+    {
+      "key": "autoHide",
+      "type": "switch",
+      "label": "Tự ẩn",
+      "hint": "Rê sát cạnh, đúng chỗ pill app để hiện lại",
+      "default": false
+    },
+    {
+      "key": "hideAfter",
+      "type": "choice",
+      "label": "Ẩn sau",
+      "hint": "Tính từ lúc chuột rời Z Bar, khi Tự ẩn đang bật",
+      "default": "3",
+      "options": [
+        { "value": "1", "label": "1 giây" },
+        { "value": "3", "label": "3 giây" },
+        { "value": "5", "label": "5 giây" },
+        { "value": "10", "label": "10 giây" }
+      ]
+    },
+    {
+      "key": "lockPosition",
+      "type": "switch",
+      "label": "Khoá vị trí",
+      "hint": "Tránh kéo nhầm pill",
+      "default": false
+    },
+    {
+      "key": "weather",
+      "type": "switch",
+      "label": "Thời tiết",
+      "hint": "Cần mạng, mặc định tắt",
+      "default": false
+    }
+  ]
+}

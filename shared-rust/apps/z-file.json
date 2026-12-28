@@ -1,0 +1,60 @@
+{
+  "id": "z-file",
+  "name": "Z File",
+  "description": "Quản lý file",
+  "settings": [
+    {
+      "key": "openView",
+      "type": "choice",
+      "label": "Kiểu xem khi mở",
+      "hint": "Mỗi thư mục nhớ kiểu riêng khi đổi",
+      "default": "list",
+      "options": [
+        { "value": "list", "label": "Danh sách" },
+        { "value": "grid", "label": "Lưới" }
+      ]
+    },
+    {
+      "key": "previewPane",
+      "type": "switch",
+      "label": "Khung xem trước",
+      "hint": "Hiện bên phải khi chọn file",
+      "default": true
+    },
+    {
+      "key": "showExtensions",
+      "type": "switch",
+      "label": "Hiện đuôi file",
+      "hint": "Ví dụ .png, .docx",
+      "default": true
+    },
+    {
+      "key": "showHidden",
+      "type": "switch",
+      "label": "Hiện file ẩn",
+      "hint": "Hiện mờ hơn file thường",
+      "default": false
+    },
+    {
+      "key": "confirmDelete",
+      "type": "switch",
+      "label": "Hỏi trước khi xoá",
+      "hint": "File xoá vẫn vào Thùng rác",
+      "default": true
+    },
+    {
+      "key": "singleClick",
+      "type": "switch",
+      "label": "Mở bằng một lần bấm",
+      "hint": "Mặc định là bấm đúp",
+      "default": false
+    },
+    {
+      "key": "restoreTabs",
+      "type": "switch",
+      "label": "Mở lại các tab cũ",
+      "hint": "Tiếp tục chỗ đang làm",
+      "default": true
+    }
+  ]
+}
